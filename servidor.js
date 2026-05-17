@@ -4,6 +4,7 @@ const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 10000;
 
+// Configuración
 app.use(express.urlencoded({ extended: true }));
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'vistas'));
@@ -13,49 +14,72 @@ let productos = [
   {
     id: 1,
     nombre: 'Laptop',
-    descripcion: 'Computadora portátil',
-    cantidad: 5
+    precio: 15000
   },
   {
     id: 2,
     nombre: 'Mouse',
-    descripcion: 'Mouse inalámbrico',
-    cantidad: 12
+    precio: 350
   }
 ];
 
-// Inicio
+// Página principal
 app.get('/', (req, res) => {
   res.render('inicio', { productos });
 });
 
-// Formulario agregar
+// Alias para compatibilidad con /nuevo
+app.get('/nuevo', (req, res) => {
+  res.render('agregar');
+});
+
+// Mostrar formulario para agregar
 app.get('/agregar', (req, res) => {
   res.render('agregar');
 });
 
-// Guardar nuevo producto
+// Guardar nuevo producto (acepta /agregar y /nuevo)
 app.post('/agregar', (req, res) => {
-  const nuevo = {
+  const nuevoProducto = {
     id: Date.now(),
     nombre: req.body.nombre,
-    descripcion: req.body.descripcion,
-    cantidad: req.body.cantidad
+    precio: req.body.precio
   };
 
-  productos.push(nuevo);
+  productos.push(nuevoProducto);
+  res.redirect('/');
+});
+
+app.post('/nuevo', (req, res) => {
+  const nuevoProducto = {
+    id: Date.now(),
+    nombre: req.body.nombre,
+    precio: req.body.precio
+  };
+
+  productos.push(nuevoProducto);
   res.redirect('/');
 });
 
 // Ver detalle
 app.get('/detalle/:id', (req, res) => {
   const producto = productos.find(p => p.id == req.params.id);
+
+  if (!producto) {
+    return res.redirect('/');
+  }
+
   res.render('detalle', { producto });
 });
 
-// Formulario editar
+// Formulario de edición
 app.get('/editar/:id', (req, res) => {
   const producto = productos.find(p => p.id == req.params.id);
+
+  if (!producto) {
+    return res.redirect('/');
+  }
+
   res.render('editar', { producto });
 });
 
@@ -63,19 +87,23 @@ app.get('/editar/:id', (req, res) => {
 app.post('/editar/:id', (req, res) => {
   const producto = productos.find(p => p.id == req.params.id);
 
+  if (!producto) {
+    return res.redirect('/');
+  }
+
   producto.nombre = req.body.nombre;
-  producto.descripcion = req.body.descripcion;
-  producto.cantidad = req.body.cantidad;
+  producto.precio = req.body.precio;
 
   res.redirect('/');
 });
 
-// Eliminar
+// Eliminar producto
 app.get('/eliminar/:id', (req, res) => {
   productos = productos.filter(p => p.id != req.params.id);
   res.redirect('/');
 });
 
+// Iniciar servidor
 app.listen(PORT, () => {
   console.log(`Servidor ejecutándose en puerto ${PORT}`);
 });
